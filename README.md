@@ -5,7 +5,7 @@ CLI `opengate` + plugin Cursor. Biblioteca de `.md` com FTS5, vectores e pack at
 ## Instalar
 
 ```bash
-git clone https://github.com/<seu-user>/open-gate.git
+git clone https://github.com/<tu-user>/open-gate.git
 cd open-gate
 ./scripts/install.sh
 ```
@@ -68,9 +68,9 @@ Conteúdo: `.md` em `library/`, depois `opengate index`. O índice vive em `~/.c
 - **related:** tags, headings, tokens distintos e notas irmãs. Próxima `opengate search`, não URLs.
 - `--json` devolve `{answer, hits, related}`.
 
-`--precise` alarga o pool e reranka no dispositivo com o cross-encoder ONNX `Xenova/ms-marco-MiniLM-L-6-v2` (~80 MB, via fastembed já no venv). Sem CUDA; Apple Silicon usa ONNX. A primeira chamada pode descarregar o modelo uma vez (cache do fastembed).
+`--precise` alarga o pool e reranka no dispositivo com o cross-encoder ONNX `Xenova/ms-marco-MiniLM-L-6-v2` (~80 MB). No Mac usa CoreML quando der. A primeira chamada pode descarregar o modelo uma vez.
 
-Testes e `opengate demo` usam `OPEN_GATE_EMBED=hash` e/ou `OPEN_GATE_RERANK=hash` — scorer lexical, sem download.
+`opengate demo` usa `OPEN_GATE_EMBED=hash` / `OPEN_GATE_RERANK=hash` — sem download.
 
 ## Requisitos
 

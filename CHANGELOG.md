@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Índice: embeddings em batch (float32 directo, CoreML no Mac), knn sem N+1 SELECTs, MiniLM só com ≥2 candidatos
 - `search` estilo lista: `answer` extractiva (só se a query for pergunta e os hits sustentarem), hits, `related`
 - `--precise` / `opengate precise`: pool maior + rerank local (hash em testes; MiniLM ONNX em produção)
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import sys
 from collections import Counter
 
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
@@ -19,10 +20,15 @@ def rerank_backend() -> str:
 
 
 def rerank_texts(query: str, documents: list[str]) -> list[float]:
+    if not documents:
+        return []
+    if len(documents) == 1:
+        return [1.0]
     docs = [d[:_RERANK_CHARS] for d in documents]
+    q = (query or "")[:_RERANK_CHARS]
     if rerank_backend() == "hash":
-        return _hash_rerank(query, docs)
-    return _onnx_rerank(query, docs)
+        return _hash_rerank(q, docs)
+    return _onnx_rerank(q, docs)
 
 
 def _hash_rerank(query: str, documents: list[str]) -> list[float]:
@@ -43,12 +49,25 @@ def _hash_rerank(query: str, documents: list[str]) -> list[float]:
     return out
 
 
+def _onnx_providers() -> list[str] | None:
+    if sys.platform == "darwin":
+        return ["CoreMLExecutionProvider", "CPUExecutionProvider"]
+    return None
+
+
 def _onnx_rerank(query: str, documents: list[str]) -> list[float]:
     global _model
     if _model is None:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-        _model = TextCrossEncoder(model_name=MODEL)
+        threads = os.cpu_count() or 4
+        providers = _onnx_providers()
+        try:
+            _model = TextCrossEncoder(
+                model_name=MODEL, threads=threads, providers=providers
+            )
+        except Exception:
+            _model = TextCrossEncoder(model_name=MODEL, threads=threads)
     raw = list(_model.rerank(query, documents))
     return [_sigmoid(s) for s in raw]
 

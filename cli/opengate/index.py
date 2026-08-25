@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-
-from sqlite_vec import serialize_float32
-
 from opengate.chunk import chunk_markdown
 from opengate.config import Config
 from opengate.db import connect, init_schema
-from opengate.embed import embed_texts
+from opengate.embed import embed_blobs
 
 
 def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
@@ -18,6 +14,7 @@ def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
 
     indexed = skipped = removed = 0
     seen: set[str] = set()
+    pending: list[tuple[str, float, int, list[tuple[str, str]]]] = []
     for path in md_files:
         rel = path.relative_to(root).as_posix()
         seen.add(rel)
@@ -28,12 +25,17 @@ def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
         if not force and row and row["mtime"] == st.st_mtime and row["size"] == st.st_size:
             skipped += 1
             continue
-        _delete_path(conn, rel)
         text = path.read_text(encoding="utf-8", errors="replace")
-        parts = chunk_markdown(text)
-        contents = [body for _, body in parts]
-        vectors = embed_texts(contents, "document") if contents else []
-        for i, ((heading, body), vec) in enumerate(zip(parts, vectors)):
+        pending.append((rel, st.st_mtime, st.st_size, chunk_markdown(text)))
+
+    bodies = [body for *_, parts in pending for _, body in parts]
+    vectors = embed_blobs(bodies, "document") if bodies else []
+    vi = 0
+    for rel, mtime, size, parts in pending:
+        _delete_path(conn, rel)
+        for i, (heading, body) in enumerate(parts):
+            blob = vectors[vi]
+            vi += 1
             cur = conn.execute(
                 "INSERT INTO chunks(path, chunk_index, heading, content) VALUES (?,?,?,?)",
                 (rel, i, heading, body),
@@ -41,7 +43,7 @@ def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
             chunk_id = int(cur.lastrowid)
             conn.execute(
                 "INSERT INTO chunk_vec(rowid, embedding) VALUES (?, ?)",
-                (chunk_id, serialize_float32(vec)),
+                (chunk_id, blob),
             )
             conn.execute(
                 "INSERT INTO chunk_vec_map(vec_rowid, chunk_id) VALUES (?, ?)",
@@ -49,7 +51,7 @@ def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
             )
         conn.execute(
             "INSERT INTO files(path, mtime, size) VALUES (?, ?, ?)",
-            (rel, st.st_mtime, st.st_size),
+            (rel, mtime, size),
         )
         indexed += 1
 

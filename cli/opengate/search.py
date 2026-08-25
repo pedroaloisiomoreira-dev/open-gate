@@ -6,9 +6,8 @@ import sqlite3
 from pathlib import Path
 
 import yaml
-from sqlite_vec import serialize_float32
 
-from opengate.embed import embed_texts
+from opengate.embed import embed_blobs
 from opengate.rerank import rerank_texts
 
 RRF_K = 60
@@ -211,34 +210,33 @@ def _vec_chunks(
     conn, query: str, pool: int, chars: int
 ) -> list[tuple[float, str, str, int]]:
     tokens = query_tokens(query)
-    vecs = embed_texts([query], "query")
+    vecs = embed_blobs([query], "query")
     if not vecs:
         return []
     rows = conn.execute(
         """
-        SELECT chunk_vec.rowid AS id, distance
-        FROM chunk_vec
-        WHERE embedding MATCH ?
-        ORDER BY distance
-        LIMIT ?
+        SELECT chunks.id, chunks.path, chunks.content, knn.distance AS distance
+        FROM (
+            SELECT rowid, distance
+            FROM chunk_vec
+            WHERE embedding MATCH ?
+            ORDER BY distance
+            LIMIT ?
+        ) AS knn
+        JOIN chunks ON chunks.id = knn.rowid
         """,
-        (serialize_float32(vecs[0]), pool),
+        (vecs[0], pool),
     ).fetchall()
     out: list[tuple[float, str, str, int]] = []
     for row in rows:
-        chunk = conn.execute(
-            "SELECT id, path, content FROM chunks WHERE id = ?", (int(row["id"]),)
-        ).fetchone()
-        if not chunk:
-            continue
         dist = float(row["distance"])
         score = 1.0 / (1.0 + dist)
         out.append(
             (
                 score,
-                chunk["path"],
-                _snippet_around(chunk["content"], tokens, chars),
-                int(chunk["id"]),
+                row["path"],
+                _snippet_around(row["content"], tokens, chars),
+                int(row["id"]),
             )
         )
     return out
