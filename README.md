@@ -5,7 +5,7 @@ CLI `opengate` + plugin Cursor. Biblioteca de `.md` com FTS5, vectores e pack at
 ## Instalar
 
 ```bash
-git clone https://github.com/<tu-user>/open-gate.git
+git clone https://github.com/<seu-user>/open-gate.git
 cd open-gate
 ./scripts/install.sh
 ```
