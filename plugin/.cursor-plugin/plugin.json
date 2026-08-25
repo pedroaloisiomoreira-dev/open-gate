@@ -1,0 +1,13 @@
+{
+  "name": "open-gate",
+  "displayName": "Open Gate",
+  "version": "0.1.0",
+  "description": "Open Gate — CLI opengate + slash commands. Sem MCP.",
+  "author": { "name": "Pedro Aloísio" },
+  "license": "MIT",
+  "keywords": ["open-gate", "opengate", "library", "rag", "fts5", "vectors"],
+  "rules": "./rules/",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks.json"
+}

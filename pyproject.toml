@@ -1,0 +1,30 @@
+[project]
+name = "opengate"
+version = "0.1.0"
+description = "Open Gate — CLI de search (FTS5 + vectores)"
+requires-python = ">=3.11"
+dependencies = [
+  "sqlite-vec",
+  "fastembed",
+  "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+opengate = "opengate.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["cli"]
+
+[tool.setuptools.package-data]
+opengate = ["samples/*.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["cli"]
+testpaths = ["tests"]

@@ -1,0 +1,25 @@
+---
+description: Open Gate — search/read primeiro. Pack 256k só com working set. Sem MCP.
+alwaysApply: true
+---
+
+# Pipeline Open Gate
+
+A biblioteca vive em `library/`. Default: `opengate search` → `opengate read`. Pack 256k só quando precisas de um working set (ou o utilizador pede pack). Sem MCP.
+
+| Situação | Comando |
+| --- | --- |
+| Achar um path / keyword | `opengate search "…"` → `opengate read path.md` |
+| Pergunta / facto na library | `opengate search "…"` (caixa `answer` se os hits sustentarem) → `read` o path citado. Não inventar. |
+| Precisão / a nota certa entre muitas | `opengate search --precise "…"` |
+| Working set / pack explícito | `opengate pack "…" --tokens 256000` |
+| A library cabe toda e pediram pack | `opengate pack --tokens 256000` |
+| Indexar | `opengate index` |
+| Contagens | `opengate stats` |
+| Provar o CLI | `opengate demo` |
+
+`opengate search` imprime hits (1 path, snippet ≤200), às vezes `answer` extractiva, e `related` (tags, headings, notas irmãs). Sem MATCH FTS → `0 hits` (não despeja knn). `related` é a próxima query — não são URLs. `opengate vec` é o comando explícito de vectores.
+
+`opengate pack` ranking: hits híbridos primeiro, resto dos `.md` a seguir, corta no orçamento.
+
+Não faças `cat` da library. Português. Não inventar fora do que leste.
