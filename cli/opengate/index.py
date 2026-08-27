@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sys
+
 from opengate.chunk import chunk_markdown
 from opengate.config import Config
 from opengate.db import connect, init_schema
@@ -25,7 +27,11 @@ def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
         if not force and row and row["mtime"] == st.st_mtime and row["size"] == st.st_size:
             skipped += 1
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as e:
+            print(f"opengate: skip {rel}: {e}", file=sys.stderr)
+            continue
         pending.append((rel, st.st_mtime, st.st_size, chunk_markdown(text)))
 
     bodies = [body for *_, parts in pending for _, body in parts]
@@ -71,8 +77,9 @@ def index_library(cfg: Config, force: bool = False) -> tuple[int, int, int]:
 
 def _delete_path(conn, rel: str) -> None:
     ids = [int(r["id"]) for r in conn.execute("SELECT id FROM chunks WHERE path = ?", (rel,))]
-    for chunk_id in ids:
-        conn.execute("DELETE FROM chunk_vec WHERE rowid = ?", (chunk_id,))
-        conn.execute("DELETE FROM chunk_vec_map WHERE chunk_id = ?", (chunk_id,))
+    if ids:
+        q = ",".join("?" * len(ids))
+        conn.execute(f"DELETE FROM chunk_vec WHERE rowid IN ({q})", ids)
+        conn.execute(f"DELETE FROM chunk_vec_map WHERE chunk_id IN ({q})", ids)
     conn.execute("DELETE FROM chunks WHERE path = ?", (rel,))
     conn.execute("DELETE FROM files WHERE path = ?", (rel,))

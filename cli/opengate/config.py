@@ -11,6 +11,20 @@ DEFAULT_INDEX = Path.home() / ".config/open-gate/index.db"
 DEFAULT_CONFIG = Path.home() / ".config/open-gate/config.json"
 
 
+class ConfigError(Exception):
+    pass
+
+
+def _read_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise ConfigError(f"opengate: invalid config JSON: {path}") from e
+    if not isinstance(data, dict):
+        raise ConfigError(f"opengate: invalid config JSON: {path}")
+    return data
+
+
 @dataclass(frozen=True)
 class Config:
     library_root: Path
@@ -29,9 +43,9 @@ def load_config() -> Config:
     if cfg_env:
         cfg_path = Path(cfg_env)
         if cfg_path.is_file():
-            data = json.loads(cfg_path.read_text())
+            data = _read_json(cfg_path)
     elif DEFAULT_CONFIG.is_file():
-        data = json.loads(DEFAULT_CONFIG.read_text())
+        data = _read_json(DEFAULT_CONFIG)
 
     env_lib = os.environ.get("OPEN_GATE_LIBRARY_ROOT")
     if env_lib:

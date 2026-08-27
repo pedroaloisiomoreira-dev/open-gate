@@ -1,3 +1,5 @@
+from opengate import __version__
+
 BANNER = r"""
    ___  ____  _____ _   _     ____    _  _____ _____
   / _ \|  _ \| ____| \ | |   / ___|  / \|_   _| ____|
@@ -7,7 +9,7 @@ BANNER = r"""
                       OPEN GATE
 """
 
-USAGE = """Open Gate 0.1.0 — FTS5 + vectores. Sem MCP.
+USAGE = f"""Open Gate {__version__} — FTS5 + vectores. Sem MCP.
 
   opengate demo                 prova agora (3 notas de exemplo)
   opengate index                indexa library/
