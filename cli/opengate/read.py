@@ -24,6 +24,8 @@ def resolve_in_library(root: Path, rel: str) -> Path:
 
 def read_file(cfg: Config, relpath: str, chars: int) -> str:
     path = resolve_in_library(cfg.library_root, relpath)
+    if not path.is_file():
+        raise FileNotFoundError(relpath)
     text = path.read_text(encoding="utf-8", errors="replace")
     if len(text) <= chars:
         return text if text.endswith("\n") else text + "\n"

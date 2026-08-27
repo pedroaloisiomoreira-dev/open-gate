@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sys
 
-from opengate.config import Config, ensure_config_file, load_config
+from opengate.config import Config, ConfigError, ensure_config_file, load_config
 from opengate.db import connect, init_schema
 from opengate.format import (
     ERR_BAD_REGEX,
@@ -41,7 +41,11 @@ def dispatch(args) -> int:
         from opengate.demo import run_demo
 
         return run_demo()
-    cfg = load_config()
+    try:
+        cfg = load_config()
+    except ConfigError as e:
+        print(str(e), file=sys.stderr)
+        return 1
     ensure_config_file(cfg)
     cmd = args.cmd
     if cmd == "index":
@@ -131,17 +135,17 @@ def _list(cfg: Config, cmd: str, query: str, limit: int, chars: int, as_json: bo
         if not query_tokens(query):
             print(ERR_EMPTY_QUERY, file=sys.stderr)
             return 1
-    elif cmd == "grep" and not query.strip():
+    elif cmd in {"grep", "path", "tags"} and not query.strip():
         print(ERR_EMPTY_QUERY, file=sys.stderr)
         return 1
     if indexed and not _require_index(cfg):
         return 1
     conn = None
-    if indexed:
-        conn = connect(cfg.index_path)
-        init_schema(conn)
     root = cfg.library_root
     try:
+        if indexed:
+            conn = connect(cfg.index_path)
+            init_schema(conn)
         if cmd == "search":
             rows = hybrid_search(conn, query, limit, chars)
         elif cmd == "precise":
@@ -162,8 +166,9 @@ def _list(cfg: Config, cmd: str, query: str, limit: int, chars: int, as_json: bo
     except InvalidRegex:
         print(ERR_BAD_REGEX, file=sys.stderr)
         return 1
-    if conn is not None:
-        conn.close()
+    finally:
+        if conn is not None:
+            conn.close()
     if cmd in {"search", "precise"}:
         page = build_serp(root, query, rows)
         if as_json:

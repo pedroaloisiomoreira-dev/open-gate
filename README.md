@@ -5,12 +5,14 @@ CLI `opengate` + plugin Cursor. Biblioteca de `.md` com FTS5, vectores e pack at
 ## Instalar
 
 ```bash
-git clone https://github.com/<tu-user>/open-gate.git
+git clone https://github.com/pedroaloisiomoreira-dev/open-gate.git
 cd open-gate
 ./scripts/install.sh
 ```
 
 Põe `opengate` em `~/.local/bin` e **copia** o plugin para `~/.cursor/plugins/local/open-gate` (o Cursor recusa symlink para fora dessa pasta). Recarrega o Cursor. Depois de editares `plugin/`, volta a correr `./scripts/install.sh`.
+
+O script avisa se `~/.local/bin` não estiver no `PATH`. `rsync` é opcional — sem ele usa `cp`.
 
 ## Provar já
 
@@ -19,7 +21,7 @@ opengate
 opengate demo
 ```
 
-`opengate` sozinho desenha o banner ASCII **OPEN GATE**. `opengate demo` indexa 3 notas de exemplo, faz search e pack, e sai. Não precisa de encher `library/` primeiro.
+`opengate` sozinho desenha o banner ASCII **OPEN GATE**. `opengate demo` indexa 3 notas de exemplo, faz search e pack, e sai. Não precisa de encher `library/` primeiro. Usa embeddings hash — sem download.
 
 ## Slash commands (Cursor)
 
@@ -55,10 +57,11 @@ opengate path '*nota*'
 opengate tags metal
 opengate read topic/nota.md
 opengate index
+opengate index --force
 opengate stats
 ```
 
-Conteúdo: `.md` em `library/`, depois `opengate index`. O índice vive em `~/.config/open-gate/index.db` (fora do git).
+Conteúdo: `.md` em `library/`, depois `opengate index`. O índice vive em `~/.config/open-gate/index.db` (fora do git). `index --force` reindexa tudo.
 
 ## Search (lista + resposta + related)
 
@@ -72,10 +75,20 @@ Conteúdo: `.md` em `library/`, depois `opengate index`. O índice vive em `~/.c
 
 `opengate demo` usa `OPEN_GATE_EMBED=hash` / `OPEN_GATE_RERANK=hash` — sem download.
 
+## Testes
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+```
+
+Os testes usam embeddings hash (sem nomic). Python 3.11+.
+
 ## Requisitos
 
 - Python 3.11+
-- macOS (testado no Apple Silicon)
+- macOS ou Linux (CoreML no Mac quando der)
 - Cursor, se quiseres o plugin
 
 MIT. Pedro Aloísio, 2026.
@@ -83,7 +96,3 @@ MIT. Pedro Aloísio, 2026.
 ## O que não vai no git
 
 `.venv/`, o índice (`~/.config/open-gate/index.db`) e as tuas notas em `library/` (só entra o README placeholder). Depois do clone: `./scripts/install.sh`, `.md` em `library/`, `opengate index`.
-
-```bash
-gh repo create open-gate --public --source=. --remote=origin --push
-```

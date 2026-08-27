@@ -268,11 +268,20 @@ def _chunk_ids_fts(conn, query: str, pool: int) -> list[int]:
 def _chunks_by_ids(
     conn, ids: list[int], tokens: list[str], chars: int
 ) -> list[tuple[str, str, str, int]]:
+    if not ids:
+        return []
+    by_id: dict[int, sqlite3.Row] = {}
+    step = 400
+    for i in range(0, len(ids), step):
+        batch = ids[i : i + step]
+        q = ",".join("?" * len(batch))
+        for row in conn.execute(
+            f"SELECT id, path, content FROM chunks WHERE id IN ({q})", batch
+        ):
+            by_id[int(row["id"])] = row
     out: list[tuple[str, str, str, int]] = []
     for chunk_id in ids:
-        row = conn.execute(
-            "SELECT id, path, content FROM chunks WHERE id = ?", (chunk_id,)
-        ).fetchone()
+        row = by_id.get(chunk_id)
         if not row:
             continue
         text = row["content"]
@@ -329,7 +338,10 @@ def grep_search(root: Path, regex: str, limit: int, chars: int) -> list[tuple[fl
         raise InvalidRegex(regex) from e
     hits: list[tuple[float, str, str]] = []
     for path in sorted(p for p in root.rglob("*.md") if p.is_file()):
-        text = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
         m = cre.search(text)
         if not m:
             continue
@@ -356,7 +368,10 @@ def tags_search(root: Path, tag: str, limit: int, chars: int) -> list[tuple[floa
     want = tag.lower()
     hits: list[tuple[float, str, str]] = []
     for path in sorted(p for p in root.rglob("*.md") if p.is_file()):
-        text = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
         tags = _frontmatter_tags(text)
         if want not in [t.lower() for t in tags]:
             continue

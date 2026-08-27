@@ -4,6 +4,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
+from opengate import __version__
 from opengate.banner import print_banner, USAGE
 
 
@@ -12,7 +13,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="opengate",
         description="Open Gate — search FTS5 + vectores. Sem MCP.",
     )
-    parser.add_argument("--version", action="version", version="opengate 0.1.0")
+    parser.add_argument("--version", action="version", version=f"opengate {__version__}")
     sub = parser.add_subparsers(dest="cmd")
 
     search_p = sub.add_parser(
