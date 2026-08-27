@@ -40,4 +40,5 @@ case ":$PATH:" in
   *) echo "aviso: $BIN nao esta no PATH. acrescenta: export PATH=\"$BIN:\$PATH\"" ;;
 esac
 echo "try: opengate demo"
+echo "depois: opengate index   # corpus em library/"
 echo "reload Cursor se o plugin ainda nao aparecer"

@@ -147,9 +147,9 @@ def _list(cfg: Config, cmd: str, query: str, limit: int, chars: int, as_json: bo
             conn = connect(cfg.index_path)
             init_schema(conn)
         if cmd == "search":
-            rows = hybrid_search(conn, query, limit, chars)
+            rows = hybrid_search(conn, query, max(limit, 32), chars)
         elif cmd == "precise":
-            rows = precise_search(conn, query, limit, chars)
+            rows = precise_search(conn, query, max(limit, 32), chars)
         elif cmd == "fts":
             rows = fts_search(conn, query, limit, chars)
         elif cmd == "vec":
@@ -170,7 +170,7 @@ def _list(cfg: Config, cmd: str, query: str, limit: int, chars: int, as_json: bo
         if conn is not None:
             conn.close()
     if cmd in {"search", "precise"}:
-        page = build_serp(root, query, rows)
+        page = build_serp(root, query, rows, display=limit)
         if as_json:
             sys.stdout.write(serp_json(page))
             return 0

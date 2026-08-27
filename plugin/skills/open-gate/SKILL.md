@@ -7,6 +7,8 @@ description: >-
 
 # open-gate
 
+A library já traz corpus (pastas `produto/`, `retrieval/`, `cursor/`, `notas/`, `receitas/`, `stack/`). Search aí primeiro.
+
 1. Localizar ou perguntar: `opengate search "query"` → se houver `answer`, citar o path e `opengate read` nessa nota. Senão, o 1º hit.
 2. Precisão: `opengate search --precise "query"` quando a nota certa está no meio de muitas.
 3. Working set / pack explícito: `opengate pack "query" --tokens 256000`

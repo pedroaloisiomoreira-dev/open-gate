@@ -475,6 +475,51 @@ def test_search_question_prints_extractive_answer(og_env):
     assert ranks
 
 
+def test_search_prefers_definitional_answer(og_env):
+    (og_env["library"] / "noise.md").write_text(
+        "bronze bronze bronze aparece neste parágrafo comprido sobre metal e fundição sem definir o termo.\n",
+        encoding="utf-8",
+    )
+    (og_env["library"] / "liga.md").write_text(
+        "Bronze é uma liga de cobre e estanho usada em escultura.\n",
+        encoding="utf-8",
+    )
+    assert _og("index").returncode == 0
+    p = _og("search", "o que é bronze")
+    assert p.returncode == 0, p.stderr
+    lines = p.stdout.splitlines()
+    assert lines[0].startswith("answer\t"), p.stdout
+    assert "liga.md" in lines[0]
+    answer_lines = []
+    for ln in lines[1:]:
+        if ln[:1].isdigit():
+            break
+        if ln.startswith("  "):
+            answer_lines.append(ln.strip())
+    body = " ".join(answer_lines)
+    assert "liga de cobre" in body
+    assert "fundição" not in body
+
+
+def test_answer_can_come_from_beyond_display_limit(og_env):
+    for i in range(12):
+        (og_env["library"] / f"noise{i}.md").write_text(
+            f"bronze bronze bronze filler paragraph {i} about metal without a definition here.\n"
+        )
+    (og_env["library"] / "liga.md").write_text(
+        "Bronze é uma liga de cobre e estanho usada em escultura.\n",
+        encoding="utf-8",
+    )
+    assert _og("index").returncode == 0
+    p = _og("search", "o que é bronze")
+    assert p.returncode == 0, p.stderr
+    lines = p.stdout.splitlines()
+    assert lines[0].startswith("answer\t"), p.stdout
+    assert "liga.md" in lines[0]
+    ranks = [ln for ln in lines if ln[:1].isdigit()]
+    assert len(ranks) == 5
+
+
 def test_search_keyword_has_no_answer_box(og_env):
     assert _og("index").returncode == 0
     p = _og("search", "xylophone-unique-token-9241")

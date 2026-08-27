@@ -12,6 +12,9 @@
 - `precise`: chunks em batch; `index` apaga vectores em batch
 - grep/tags/index saltam ficheiros ilegíveis
 - README: URL do repo, Linux, `index --force`, como correr testes
+- Corpus inicial em `library/` (~70 notas): Open Gate, retrieval, Cursor, receitas, stack
+- `answer` extractiva escolhe o melhor span definicional entre um pool de hits (não só o 1º path visível)
+- `é a` (artigo) já não conta como definição; `X é Y` / `é um` / `is a` sim
 
 ## 0.1.0 — 2026-08-24
 

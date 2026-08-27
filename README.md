@@ -75,6 +75,18 @@ Conteúdo: `.md` em `library/`, depois `opengate index`. O índice vive em `~/.c
 
 `opengate demo` usa `OPEN_GATE_EMBED=hash` / `OPEN_GATE_RERANK=hash` — sem download.
 
+## Corpus em `library/`
+
+O repo já traz notas em `library/` (Open Gate, retrieval, Cursor, como escrever, receitas, stack). Depois do install:
+
+```bash
+opengate index
+opengate search "o que é open gate"
+opengate pack "search híbrido" --tokens 8000
+```
+
+Acrescenta as tuas notas ao lado, com frontmatter `tags` e uma frase `X é Y` no topo. Volta a `opengate index`.
+
 ## Testes
 
 ```bash
@@ -95,4 +107,4 @@ MIT. Pedro Aloísio, 2026.
 
 ## O que não vai no git
 
-`.venv/`, o índice (`~/.config/open-gate/index.db`) e as tuas notas em `library/` (só entra o README placeholder). Depois do clone: `./scripts/install.sh`, `.md` em `library/`, `opengate index`.
+`.venv/` e o índice (`~/.config/open-gate/index.db`). O corpus inicial em `library/` vai no git. Depois do clone: `./scripts/install.sh`, `opengate index`.

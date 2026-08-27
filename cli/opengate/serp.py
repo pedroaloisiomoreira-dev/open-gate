@@ -39,12 +39,13 @@ def looks_like_question(query: str) -> bool:
 
 
 def build_serp(
-    root: Path, query: str, hits: list[tuple[float, str, str]]
+    root: Path, query: str, hits: list[tuple[float, str, str]], display: int | None = None
 ) -> Serp:
+    shown = hits if display is None else hits[: max(0, int(display))]
     return Serp(
         answer=extract_answer(root, query, hits),
-        hits=hits,
-        related=related_terms(root, query, [p for _, p, _ in hits]),
+        hits=shown,
+        related=related_terms(root, query, [p for _, p, _ in shown]),
     )
 
 
@@ -56,14 +57,20 @@ def extract_answer(
     want = content_tokens(query)
     if not want:
         return None
+    best: tuple[int, str, str] | None = None
     for _, path, _ in hits:
         text = _read_note(root, path)
         if not text:
             continue
-        span = _best_span(text, want)
-        if span:
-            return (span, path)
-    return None
+        scored = _best_span(text, want)
+        if scored is None:
+            continue
+        score, span = scored
+        if best is None or score > best[0]:
+            best = (score, span, path)
+    if best is None:
+        return None
+    return (best[1], best[2])
 
 
 def related_terms(
@@ -125,7 +132,7 @@ def _sentences(text: str) -> list[str]:
     return [" ".join(p.split()) for p in parts if p.strip()]
 
 
-def _best_span(text: str, want: list[str]) -> str | None:
+def _best_span(text: str, want: list[str]) -> tuple[int, str] | None:
     best: tuple[int, str] | None = None
     for sent in _sentences(text):
         score = _span_score(sent, want)
@@ -135,7 +142,7 @@ def _best_span(text: str, want: list[str]) -> str | None:
             best = (score, sent)
     if best is None:
         return None
-    return best[1][:800]
+    return (best[0], best[1][:800])
 
 
 def _span_score(sentence: str, want: list[str]) -> int:
@@ -160,7 +167,9 @@ def _definitional(low: str, want: list[str]) -> bool:
         pat = re.escape(tok)
         if re.search(rf"\b{pat}\b\s+(é|e|is|are|was|were|são|significa|means)\b", low):
             return True
-        if re.search(rf"\b(é|is)\s+(uma?|an?)\b.*\b{pat}\b", low):
+        if re.search(rf"\b(é|são)\s+(um|uma)\b.*\b{pat}\b", low):
+            return True
+        if re.search(rf"\b(is|are|was|were)\s+(a|an)\b.*\b{pat}\b", low):
             return True
     return False
 

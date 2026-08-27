@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Pipeline Open Gate
 
-A biblioteca vive em `library/`. Default: `opengate search` → `opengate read`. Pack 256k só quando precisas de um working set (ou o utilizador pede pack). Sem MCP.
+A biblioteca vive em `library/` (já vem um corpus: `produto/`, `retrieval/`, `cursor/`, `notas/`, `receitas/`, `stack/`). Default: `opengate search` → `opengate read`. Pack 256k só quando precisas de um working set (ou o utilizador pede pack). Sem MCP.
 
 | Situação | Comando |
 | --- | --- |
